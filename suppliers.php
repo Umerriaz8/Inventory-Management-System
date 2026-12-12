@@ -1,0 +1,8 @@
+<?php
+require 'config/db.php';$pageTitle='Suppliers';
+if($_SERVER['REQUEST_METHOD']==='POST'){$st=$pdo->prepare("INSERT INTO suppliers(name,phone,email,address) VALUES(?,?,?,?)");$st->execute([trim($_POST['name']),trim($_POST['phone']),trim($_POST['email']),trim($_POST['address'])]);header('Location: suppliers.php');exit;}
+if(isset($_GET['delete'])){$st=$pdo->prepare("DELETE FROM suppliers WHERE id=?");$st->execute([(int)$_GET['delete']]);header('Location: suppliers.php');exit;}
+$rows=$pdo->query("SELECT * FROM suppliers ORDER BY id DESC")->fetchAll();require 'includes/header.php';?>
+<h2>Suppliers</h2><div class="card p-3 mb-3"><form method="post" class="row g-2"><div class="col-md-3"><input required name="name" class="form-control" placeholder="Supplier name"></div><div class="col-md-2"><input name="phone" class="form-control" placeholder="Phone"></div><div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email"></div><div class="col-md-3"><input name="address" class="form-control" placeholder="Address"></div><div class="col-md-1"><button class="btn btn-primary">Add</button></div></form></div>
+<div class="card p-3"><div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th></th></tr></thead><tbody><?php foreach($rows as $r): ?><tr><td><?= htmlspecialchars($r['name']) ?></td><td><?= htmlspecialchars($r['phone']??'') ?></td><td><?= htmlspecialchars($r['email']??'') ?></td><td><?= htmlspecialchars($r['address']??'') ?></td><td><a data-confirm="Delete supplier?" class="btn btn-sm btn-outline-danger" href="?delete=<?= $r['id'] ?>">Delete</a></td></tr><?php endforeach; ?></tbody></table></div></div>
+<?php require 'includes/footer.php'; ?>

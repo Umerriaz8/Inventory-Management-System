@@ -1,0 +1,8 @@
+<?php
+require 'config/db.php';$pageTitle='Reports';
+$low=$pdo->query("SELECT name,sku,quantity,min_stock FROM products WHERE quantity<=min_stock ORDER BY quantity")->fetchAll();
+$stock=$pdo->query("SELECT p.name,p.sku,p.quantity,p.purchase_price,p.sale_price,c.name category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.name")->fetchAll();
+require 'includes/header.php';?>
+<h2>Inventory Reports</h2><div class="card p-3 mb-4"><h5>Low Stock Alert</h5><div class="table-responsive"><table class="table"><thead><tr><th>Product</th><th>SKU</th><th>Current Qty</th><th>Minimum Qty</th></tr></thead><tbody><?php foreach($low as $r): ?><tr><td><?= htmlspecialchars($r['name']) ?></td><td><?= htmlspecialchars($r['sku']) ?></td><td class="text-danger fw-bold"><?= $r['quantity'] ?></td><td><?= $r['min_stock'] ?></td></tr><?php endforeach; ?><?php if(!$low): ?><tr><td colspan="4">No low-stock products.</td></tr><?php endif; ?></tbody></table></div></div>
+<div class="card p-3"><h5>Current Inventory</h5><div class="table-responsive"><table class="table"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Qty</th><th>Purchase Value</th><th>Sale Value</th></tr></thead><tbody><?php foreach($stock as $r): ?><tr><td><?= htmlspecialchars($r['name']) ?></td><td><?= htmlspecialchars($r['sku']) ?></td><td><?= htmlspecialchars($r['category']??'-') ?></td><td><?= $r['quantity'] ?></td><td><?= number_format($r['quantity']*$r['purchase_price'],2) ?></td><td><?= number_format($r['quantity']*$r['sale_price'],2) ?></td></tr><?php endforeach; ?></tbody></table></div></div>
+<?php require 'includes/footer.php'; ?>
